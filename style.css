@@ -1,0 +1,166 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    line-height: 1.6;
+    color: #333;
+    background-color: #f9f9f9;
+}
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #222;
+    color: #fff;
+    padding: 15px 10%;
+}
+
+.logo {
+    font-size: 1.5rem;
+}
+
+.nav-links {
+    list-style: none;
+    display: flex;
+    gap: 20px;
+}
+
+.nav-links a {
+    text-decoration: none;
+    color: #fff;
+    transition: color 0.3s;
+}
+
+.nav-links a:hover {
+    color: #00c4cc;
+}
+
+.hero {
+    background: linear-gradient(rgba(0, 0, 0, 0.5), #00c4cc), url("ml-bg.jpg") center/cover no-repeat;
+    color: white;
+    text-align: center;
+    padding: 100px 20px;
+}
+
+.hero h2 {
+    font-size: 2.5rem;
+    margin-bottom: 15px;
+}
+
+.hero p {
+    font-size: 1.2rem;
+}
+
+.section {
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 20px;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(73, 48, 48, 0.1);
+}
+
+.section h2 {
+    margin-bottom: 15px;
+    color: #00c4cc;
+}
+
+.section ul {
+    margin-left: 20px;
+}
+
+.contribution-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+    font-size: 14px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.contribution-table thead tr {
+    background-color: #00c4cc;
+    color: white;
+    text-align: left;
+}
+
+.contribution-table th,
+.contribution-table td {
+    padding: 12px 15px;
+    border: 1px solid #ddd;
+    vertical-align: top;
+}
+
+.contribution-table tbody tr {
+    border-bottom: 1px solid #ddd;
+}
+
+.contribution-table tbody tr:nth-of-type(even) {
+    background-color: #f3f3f3;
+}
+
+.contribution-table tbody tr:hover {
+    background-color: #e8f4fd;
+    transition: background-color 0.3s ease;
+}
+
+.contribution-table th {
+    font-weight: bold;
+    text-transform: uppercase;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+}
+
+.contribution-table td {
+    line-height: 1.5;
+}
+
+.gantt-chart {
+    text-align: center;
+    margin: 20px 0;
+}
+
+.chart-image {
+    max-width: 100%;
+    height: auto;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.video-container {
+    text-align: center;
+    margin: 20px 0;
+}
+
+.video-link {
+    display: inline-block;
+    background-color: #00c4cc;
+    color: white;
+    padding: 12px 24px;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: bold;
+    margin-top: 10px;
+    transition: background-color 0.3s ease;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.video-link:hover {
+    background-color: #009aa0;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+
+footer {
+    text-align: center;
+    padding: 20px;
+    background: #222;
+    color: #fff;
+    margin-top: 40px;
+}

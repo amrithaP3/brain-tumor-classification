@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Brain Tumor MRI Multi-Class Classification</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <header>
+    <nav class="navbar">
+      <h1 class="logo">ML Proposal</h1>
+      <ul class="nav-links">
+        <li><a href="#intro">Introduction</a></li>
+        <li><a href="#problem">Problem Definition</a></li>
+        <li><a href="#method">Methods</a></li>
+        <li><a href="#results">Results and Discussion</a></li>
+        <li><a href="#timeline">Contributions and Timeline</a></li>
+        <li><a href="#video">Video</a></li>
+        <li><a href="#references">References</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="hero-content">
+      <h2>Brain Tumor MRI Multi-Class Classification</h2>
+      <p>Saniya Savla, Amritha Pramod, Baker Brown, Kishan Patel, Bralin Garcia</p>
+    </div>
+  </section>
+
+  <section id="intro" class="section">
+    <h2>Background</h2>
+    <h3>Literature Review</h3>
+    <p>
+      Recent research has leveraged deep learning techniques to address the challenge of detecting and/or classifying
+      brain tumors from brain MRIs. One study proposed a 3-class classification system (glioma, meningioma, pituitary)
+      using a pre-trained GoogLeNet with proven classifier models, achieving a mean accuracy of 98% and showing the
+      effectiveness of transfer learning with limited data [2]. Another study introduced a modified Capsule Neural
+      Network (CapsNet) architecture into a CNN-based classification system to better capture spatial relations in
+      neuroimages, allowing it to outperform traditional CNNs [1]. More recently, studies have shifted toward
+      detection-based methods that can both localize and classify tumors. One such study applied YOLOv7, an object
+      detection model, that enabled simultaneous detection and classification of tumors in a single pipeline with a
+      remarkable accuracy of 99.5% [3]. Overall, the literature demonstrates that automated brain tumor classification
+      is highly promising but continued research is necessary to improve generalization and clinical reliability.
+    </p>
+
+  </section>
+
+  <section id="problem" class="section">
+    <h2>Problem Definition</h2>
+    <h3>Problem</h3>
+    <p>This project will address the challenge of automating brain tumor classification by categorizing brain MRI scans
+      into tumor and non-tumor classes, and further distinguishing between glioma, meningioma, and pituitary tumors.</p>
+    <h3>Motivation</h3>
+    <p>Brain tumors vary greatly in shape, texture, and location, making diagnosis difficult. Without accurate early
+      detection, they can cause severe impairment or death. Currently, diagnosis relies on manual classification by
+      radiologists using MRI. However, this process is time-consuming, expertise-dependent, and prone to error due to
+      the volume and complexity of imaging data and variability in interpretations. These limitations highlight the need
+      for automated detection and classification systems that can reduce this burden while enhancing speed and
+      reliability.</p>
+  </section>
+
+  <section id="method" class="section">
+    <h2>Methods</h2>
+    <h3>Data Preprocessing</h3>
+    <p>To address the challenge of brain tumor classification, we will design a supervised machine learning pipeline with preprocessing 
+      techniques and multiple classification models. The dataset, which contains thousands of MRI images across four categories 
+      (glioma, meningioma, pituitary, and no tumor), requires preprocessing to ensure consistency. Firstly, all the images will be resized 
+      to uniform dimensions (i.e. 224x224 pixels) to standardize inputs. Secondly, pixel intensity normalization will be applied to reduce the 
+      effect of brightness variations and improve convergence during training. Finally, data augmentation will be applied such as rotation and 
+      flipping will be employed to expand the dataset, improve generalization, and reduce overfitting. We use a 4-class brain MRI classification 
+      dataset with labels: glioma, meningioma, pituitary, and no-tumor. These classes are commonly organized into Training/ and Testing/ splits, 
+      with class-named subfolders. Images are RGB .jpg files. Model-side normalization aligns channel statistics to ImageNet pretraining. This 
+      is a standard pairing for EfficientNet transfer learning, and it keeps the final feature dimensions at 1280. We used the <a
+        href="https://www.kaggle.com/datasets/masoudnickparvar/brain-tumor-mri-dataset/data">Brain Tumor 
+      Classification Dataset</a> which contains labeled MRI brain scans across four different classes: glioma, meningioma, pituitary tumor, and no 
+      tumor. Our initial research demonstrates that transfer learning-based CNN architectures (particularly EfficientNet) will give a strong 
+      performance on our imaging tasks. This comes from the idea that their parameter efficiency and ability to generalize from smaller, 
+      limited annotated medical datasets is strong. So, for our first model, we adopted an EfficientNet-B0 backbone with a custom 
+      classification head to improve classification accuracy, while reducing potential overfitting. Later, we decided to explore alternative 
+      non-CNN architectures, Vision Transformers (ViTs) in particular, to evaluate their effectiveness for this task. ViTs are appealing in 
+      medical imaging since they can model long-range dependencies across the entire image, allowing the network to capture global structural 
+      patterns that the CNNs may miss due to their localized receptive fields. We followed the same pre-processing steps used for our 
+      CNN models but with a one key ViT specific consideration: ViTs operate on fixed size image patches (16x16 in our case). Thus, 
+      input images were patchified internally by the pretrained ViT backbone to generate the sequence of patches needed by the transformer encoder.
+    </p>
+    <br>
+    <h3>Models</h3>
+    <p>
+    <h4>CNN (Convolutional Neural Network)</h4>
+    Deep learning/machine learning has become the modern MRI-based tumor classification due to the ability of CNNs to
+    learn hierarchical features directly from pixels [4]. This clearly outperforms hand-engineered pipelines both in
+    accuracy and robustness. Among CNN families, EfficientNet is generally attracting in medical imaging - it balances
+    depth, width, and input resolution with a single coefficient, achieving superior accuracy [5]. EfficientNet-B0-B7
+    models transfer well to downstream tasks, while taking fewer parameters and quicker inference speed than most
+    prior backbones.
+
+    In cases that medical datasets are moderate, transfer learning improves performance and convergence. This is done
+    by initializing from large natural-image pretraining and then adapting only a smaller lightweight task-specific
+    head. Many reviews of transfer learning in clinical imaging show it is consistently accurate and efficient, as
+    long it is provided with normalized and fine-tuned inputs.
+
+    Two main regularization techniques matter: label smoothing and head-only fine-tuning. Label smoothing is when you
+    replace one-hot targets with a more softened distribution. We do this to reduce over confidence and improve
+    generalization along our dataset. Head-only fine-tuning followed by partial unfreezing with a lower backbone
+    learning rate is also optimal. In our optimized model, we will be using label smoothing CE.
+
+    In our implementation, we will rely on PyTorch Image Models (timm), a commonly used library that provides
+    well-tested pretrained EfficientNet variants, to reduce the fragility of manual layer slicing and making transfer
+    learning reproducible. We will build two models: a baseline TumorNet and an optimized TumorNetOptimized. Both will
+    use EfficientNet-B0 as the backbone, but differ in their classifier head architectures and hyper-parameters for
+    differing performance.
+    </p>
+    <br>
+    <h4>Baseline Model: TumorNet</h4>
+    <p>
+      For the base model, we selected EfficientNet-B0, a known highly efficient base model. With this model, we employed
+      a
+      feature extraction approach, where the pre-trained convolutional base is treated as a high-level feature
+      extractor.
+      The architecture of our "naive" baseline model was straightforward, designed to test how learnable our data was.
+      The pre-trained EfficientNet-B0 model, when used as a feature extractor, outputs a vector of 1280 features.
+      Our approach was to train a new classifier head to map these 1280 features to our 4 tumor classes.
+    </p>
+    <p>
+      For our specific classifier head, we used a simple architecture consisting of a <code>Flatten</code>
+      layer to prepare the features for linear processing, a <code>Dropout</code> layer with a naively chosen rate of
+      0.5 to prevent overfitting,
+      and finally a single <code>Linear</code> layer that mapped the 1280 features directly to our 4 classification
+      classes.
+    </p>
+    <p>
+      This simple layer approach was a great baseline, as it provided a 90% accurate model for classification.
+      This confirmed our data was highly separable, but the naive hyper-parameters (like the 0.5 dropout rate and lack
+      of a hidden layer) left clear room for improvement.
+    </p>
+
+    <br>
+
+    <h4>Optimized Model: TumorNetOptimized</h4>
+    <p>
+      While the initial approach produced 90% accuracy, we needed a more grounded methodology to increase performance.
+      This involved fine-tuning hyper-parameters and designing a more robust classifier head to better transform the
+      1280 EfficientNet-B0 features into our 4 tumor classes.
+      To address this, we developed a more sophisticated layer approach:
+    </p>
+    <p>1. <strong>Intermediate Hidden Layer:</strong> Instead of mapping 1280 features directly to 4, we introduced a
+      <code>Linear</code> layer that first projects the 1280 features into a 512-dimensional hidden space.
+      This allows the model to learn more complex combinations and representations of the features before making a final
+      decision.
+    </p>
+
+    <p>2. <strong>Non-Linear Activation (ReLU):</strong> After the hidden layer, we introduced a
+      <code>ReLU</code> (Rectified Linear Unit) activation function. Our initial model was only linear in its
+      decision-making.
+      By adding non-linearity, the model can learn the complex, non-linear boundaries that separate the tumor classes.
+    </p>
+
+    <p>3. <strong>Batch Normalization (BatchNorm1d):</strong> A <code>BatchNorm1d</code> layer was added between the
+      initial linear layer and the ReLU layer.
+      <code>BatchNorm1d</code> normalizes the activation values from the linear layer, which stabilizes and accelerates
+      the training process.
+      This also helped reduce sensitivity to the initial weights, leading to more consistent results.
+    </p>
+
+    <p>4. <strong>Dropout Layer:</strong> We kept <code>Dropout</code> as we ran into overfitting in later epochs.
+      It acts as a regularization technique, preventing overfitting by randomly "dropping" a fraction of neuron outputs
+      during training.
+      This forces the model to learn a more robust and distributed understanding of the data, rather than relying on any
+      single dominant feature.</p>
+    <p>
+      Our new optimized classifier head architecture followed this sequence:
+      <br>
+      <code>Linear(1280, 512)</code> → <code>BatchNorm1d</code> → <code>ReLU</code> → <code>Dropout(0.4)</code> →
+      <code>Linear(512, 4)</code>
+    </p>
+
+    <h4>Hyperparameter Tuning</h4>
+    <p>
+      The key hyper-parameters for this new head were determined through robust testing:
+    </p>
+    <p>
+      1. <strong>Hidden Dimensions</strong>:
+      After testing values of [128, 256, 512, 1024], we found 512 hidden dimensions
+      to be the best for accuracy. While a 1024-dimension layer showed a marginal increase in training accuracy,
+      it performed worse on test data, which is a clear sign of overfitting. The 512-dimension layer provided the best
+      trade-off between
+      representational power and generalization.
+    </p>
+    <p>
+      2. <strong>Dropout Rate</strong>: We evaluated dropout rates from 0.2 to 0.5.
+      The original 0.5 was found to be too aggressive, dropping too much information and hindering performance.
+      Rates less than 0.4 were not as effective at preventing overfitting. We decided 0.4 provided the most robust
+      regularization
+      against overfitting for our model.
+    </p>
+    <p>
+      After implementing these architectural changes and fine-tuning the hyper-parameters, our
+      <code>TumorNetOptimized</code> model achieved a final
+      accuracy of 97% for classification.
+    </p>
+
+    <br>
+
+    <h4>ResNet18 (Transfer Learning)</h4>
+    <p>
+      In addition to EfficientNet, we implemented a ResNet-based classifier with a
+      <strong>ResNet18</strong> backbone. We load the pretrained network to obtain a fixed-length feature vector from
+      each image. On top of this backbone
+      we attach a compact head that mirrors our optimized CNN design:
+      <br>
+      <code>Linear(in_features, 512)</code> → <code>BatchNorm1d</code> → <code>ReLU</code> → <code>Dropout(0.3)</code>
+      → <code>Linear(512, 4)</code>.
+    </p>
+    <p>
+      We use Cross-Entropy with <em>label smoothing</em> and adopt a two-stage fine-tuning schedule that matches
+      the training recipe in our notebook: (1) <strong>freeze the backbone</strong> and train only the head with
+      AdamW under a cosine schedule for 10 epochs; (2) <strong>unfreeze the
+        backbone</strong>
+      and fine-tune the whole model with AdamW for a few additional epochs. This approach
+      stabilizes optimization, reduces overfitting, and leverages ImageNet priors effectively on our dataset. This model
+      led to an accuracy of 0.9405.
+    </p>
+
+    <br>
+
+    <h4>Vision Transformer Model (TumorViT) - ViT-B/16</h4>
+    <p>
+      To compare against our CNN-based architectures, we also implemented a Vision Transformer model (ViT-B/16) using a pretrained 
+      ImageNet backbone. ViTs differ from convolutional neural networks by operating on fixed 16x16 patches and using self-attention 
+      to capture global dependencies across the entire MRI scan. This makes them particularly well-suited for medical imaging tasks 
+      where tumor boundaries and structural cues may span large spatial regions.
+    </p>
+    <p>
+      Our TumorViT model first loads the pretrained ViT-B/16 encoder and replaces the original classification head with a lightweight
+      MLP designed to increase model capacity: 
+      <br>
+      <code>Linear(in_features, 256)</code> → ReLU → Dropout(0.1) → <code>Linear(256, 4)</code>.
+    </p>
+    <p>
+      After much tuning, we chose to <strong>freeze the first 8 transformer blocks</strong> in the pretrained backbone to retain robust pretrained 
+      representations while allowing the upper 4 blocks to train on the brain tumor specific features. This configuration stabilizes 
+      training and mitigates overfitting on the relatively small dataset since the number of trainable parameters is significantly reduced 
+      by only allowing a few transformer blocks to learn from the images. We also decided to keep the dropout and attention_dropout rates 
+      as 0.0 after the tuning process since higher dropout rates impeded learning with the small dataset.
+    </p>
+    <p>
+      For the loss function, we used the same one as in our CNN-based models: Cross-Entropy with <em>label smoothing</em>.
+    </p>
+    <p>
+      As for optimization, we adopted <strong>AdamW</strong> for the optimizer (lr = 1e-5, weight_decay = 0.01) rather than Adam under a
+      <strong>CosineAnnealing</strong> scheduler for 10 epochs. After thorough experimentation, we discovered that this is the standard 
+      transformer fine-tuning recipe, consistently outperforming Adam and StepLR, since it is known to support smooth, stable convergence in 
+      high-capacity models.
+    </p>
+    <p>
+      The ViT model achieved extremely strong results with a final accuracy of 98.9%. ViTs generally require larger datasets to match 
+      CNN accuracy levels, but transfer learning, partial freezing, and the existence of global spatial relationships in MRI tumor structures 
+      allowed our model to perform extraordinarily well even on a relatively small dataset.
+    </p>
+  </section>
+
+  <section id="results" class="section">
+    <h2>Results and Discussion</h2>
+    To comprehensively assess the performance of the models used to predict the class of brain tumor, a range of quantitative metrics and 
+    visualizations are employed. These metrics not only evaluate the model’s overall accuracy but also provide insight into how well it 
+    distinguishes between multiple tumor types and non-tumor cases. Four versions of the model are compared: the original TumorNet 
+    (based on EfficientNet), the optimized version, TumorNetOptimized, ViT (TumorViT), and ResNet18 (TumorResNet). The following subsections 
+    describe the primary and supplementary evaluation metrics used in this study.
+
+    <h3>Confusion Matrix</h3>
+    One of the most essential evaluation metrics to employ in machine learning is the confusion matrix. This is a table that provides a 
+    simple way to observe the accuracy in comparing the predicted labels of the brain tumors against their true labels. It includes true 
+    positives (TP), true negatives (TN), false positives (FP), and false negatives (FN) for each class to understand exactly the specific 
+    ways that the misclassifications of brain tumor types occur. The resulting confusion matrices from the various models we implemented are 
+    shown below in Figure 1.
+    <div class="figure1-chart">
+      <img src="figure1.png" alt="Figure 1" class="chart-image">
+    </div>
+    From this figure, one can see that all of the models performed relatively well. In the original model matrix on the top left in Figure 1, it 
+    was able to correctly classify most of the tumor images it saw, with the exception of a couple of classes. Out of 1311 test images, the 
+    original model misclassified 50 glioma tumors as meningioma tumors, as well as saying in 45 cases that there was no tumor in the brain, when 
+    in reality there was a meningioma tumor. However, the optimized EfficientNet model adjusted a lot better for these issues, with mostly perfect 
+    classifications except for in 25 cases, the model mispredicted a glioma tumor as a meningioma one. Overall, the optimized EfficientNet model 
+    shows very few off-diagonal errors, indicating sharper decision boundaries and better learned feature separability. Similarly, the confusion 
+    matrix for the ResNet model shown in the bottom right demonstrates that the model performed strongly across all four tumor classes, 
+    particularly excelling in identifying the No Tumor and Pituitary cases with very few misclassifications, indicating high reliability. 
+    However, the ViT model's confusion matrix seems to showcase the strongest performance across all four tumor classes. The model rarely
+    misclassified the input images and when it did, the maximum number of incorrectly classified images for a given class was far less than
+    that of the next best model, optimized EfficientNet: 10 vs 28.
+    
+    <h3>F1 Score and Accuracy</h3>
+    Another crucial metric to analyze for both models is the F1 Score. This score combines precision and recall into a
+    single harmonic mean, providing a balanced measure that captures both aspects of model performance. The precision is
+    measured as the proportion of positive predictions that are the same as the true labels, and the recall is the ratio
+    of the TP’s to the sum of the TP’s and FN’s. The F1 score metric is particularly valuable when the dataset is
+    imbalanced, as it penalizes extreme disparities between precision and recall. A high F1 score indicates that the
+    model maintains strong detection performance without sacrificing reliability. In other words, if the F1 score was 1,
+    it indicates perfect precision and recall, meaning the model has correctly classified all brain tumor images in the
+    test data and has no false positives or false negatives. The accuracy for the four models can also be calculated,
+    which is simply just the number of correct predictions in the testing set versus the total number of predictions.
+    The accuracy scores and F1 scores (both overall and for each tumor class) are shown in Table 1 below.
+    <div class="table1-chart">
+      <img src="table1.png" alt="Table 1" class="chart-image">
+    </div>
+    <h3>Matthew’s Correlation Coefficient</h3>
+    The Matthews Correlation Coefficient is a robust statistical measure that evaluates the quality of binary or
+    multi-class classifications by considering all four components of the confusion matrix. MCC values range from -1 to
+    +1, where +1 indicates perfect prediction, 0 corresponds to random guessing, and -1 represents complete
+    disagreement. Unlike accuracy, MCC remains informative even in the presence of class imbalance, making it
+    particularly well-suited for medical datasets where certain tumor types may be underrepresented. As such, it is
+    another very important quantitative metric to include for the brain tumor dataset. The MCC for the multiclass
+    classification of tumor types for the original model was calculated to be 0.8578. This score is very good, but there
+    are still some inaccuracies present because of false class predictions. However, for the optimized model, the MCC
+    was calculated to be 0.9678. This is a vast improvement from the original model, indicating an almost perfect
+    correlation between predictions and true labels amongst tumor classes. The ResNet MCC is 0.9205, which indicates
+    that the ResNet model learned meaningful tumor representations, especially given its simpler backbone structure than
+    EfficientNet. Although the optimized EfficientNet’s MCC was already quite high, our ViT model achieved an even higher MCC of 0.9857, 
+    which makes sense given that its confusion matrix has the highest diagonal values as well as the least number of off-diagonal values 
+    compared to that of any other model.
+
+    <h3>ROC-AUC</h3>
+    The ROC (Receiver Operating Characteristic)–AUC (Area Under the Curve) metric evaluates a machine learning model’s
+    ability to distinguish between classes across all possible decision thresholds. It plots the true positive rate
+    (sensitivity) against the false positive rate (1 – specificity), and the area under this curve (AUC) summarizes the
+    classifier’s overall discrimination power. A model with an AUC close to 1 indicates excellent separation between
+    tumor classes, while an AUC near 0.5 reflects random guessing. For multi-class problems, the macro-averaged ROC–AUC
+    provides a balanced view of performance across all tumor categories. This metric is particularly valuable in medical
+    imaging tasks where correctly identifying diseased cases is critical, even when some classes may have fewer samples.
+    Before plotting these curves, the output of all the models must be turned into probabilities. When each of the
+    models run, the output is a 2D tensor of logits, which represent relative confidence scores for each of the 4 tumor
+    classes. Next, the softmax function is applied to convert these logits to probabilities. Then, the true labels for
+    each of the tumor classes are binarized for ROC computation. Finally, the ROC curves are plotted, and the AUC can be
+    calculated using numerical integration. In Table 2 below, the AUC values per class, as well as the macro-average AUC
+    values are shown for both the original and optimized models.
+    <div class="table2-chart">
+      <img src="table2.png" alt="Table 2" class="chart-image">
+    </div>
+    As one can see, the AUC values for the ViT and optimized EfficientNet models performed extremely well, with perfect discrimination 
+    ability for the No Tumor and Pituitary classes, and with near perfect separation for the Glioma and Meningioma classes. ResNet 
+    also performed well, with similarly high AUC values but lower than the former two. Considering the relative inefficiencies in the 
+    original EfficientNet model, it performed very well too by the ROC-AUC metric.  Below in Figures 2-5, some graphs displaying the 
+    ROC curves for the optimized mode are shown, separated by class. The dotted black lines indicate an AUC of 0.5, which indicates random guessing.
+    <div class="figure2-chart">
+      <img src="figure2.png" alt="Figure 2" class="chart-image">
+    </div>
+    <div class="figure3-chart">
+      <img src="figure3.png" alt="Figure 3" class="chart-image">
+    </div>
+    <div class="figure4-chart">
+      <img src="figure4.png" alt="Figure 4" class="chart-image">
+    </div>
+    <div class="figure5-chart">
+      <img src="figure5.png" alt="Figure 5" class="chart-image">
+    </div>
+  </section>
+
+  <section id="timeline" class="section">
+    <h2>Contributions and Timeline</h2>
+    <h3>Contribution Table</h3>
+    <table class="contribution-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Proposal Contributions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Baker Brown</strong></td>
+          <td>
+            • Results & Discussion<br>
+            • Model Results<br>
+            • Midpoint: Results<br>
+            • Model 2: Model Selection + Coding<br>
+            • Final Report
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Amritha Pramod</strong></td>
+          <td>
+            • Introduction/Background<br>
+            • Problem Definition<br>
+            • Model 1 (Training)<br>
+            • Model 2 (Preprocessing & Results)<br>
+            • Model 3 (Coding)<br>
+            • Final Report
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Bralin Garcia</strong></td>
+          <td>
+            • Video (shared with Kishan)<br>
+            • Model 1 (Training)<br>
+            • Model Comparison<br>
+            • Final Report
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Kishan Patel</strong></td>
+          <td>
+            • Video (shared with Bralin)<br>
+            • Midpoint Proposal (Preprocessing and Model)<br>
+            • Model 2 (Data sourcing)<br>
+            • Model 3 (Selection)<br>
+            • Final Report
+          </td>
+        </tr>
+        <tr>
+          <td><strong>Saniya Savla</strong></td>
+          <td>
+            • Methods<br>
+            • Data Preprocessing<br>
+            • Works on GitHub page<br>
+            • Model 3 (Data sourcing, preprocessing, results)<br>
+            • Final Report
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3><a
+        href="https://docs.google.com/spreadsheets/d/1YjwqZMqP2tCAG8jp5v7OezkFehknglmY/edit?usp=sharing&ouid=101036618506598675217&rtpof=true&sd=true">Gantt
+        Chart</a></h3>
+    <div class="gantt-chart">
+      <img src="chart.png" alt="Project Gantt Chart" class="chart-image">
+    </div>
+  </section>
+
+  <section id="references" class="section">
+    <h2>References</h2>
+    <div class="references-list">
+      <p>[1] P. Afshar, K. N. Plataniotis, and A. Mohammadi, "Capsule Networks for brain tumor classification based on
+        MRI images and course tumor boundaries," arXiv.org, https://arxiv.org/abs/1811.00597.</p>
+
+      <p>[2] S. Deepak and P. M. Ameer, "Brain Tumor Classification using Deep CNN features via transfer learning,"
+        Computers in biology and medicine, https://pubmed.ncbi.nlm.nih.gov/31279167/.</p>
+
+      <p>[3] A. B. Abdusalomov, M. Mukhiddinov, and T. K. Whangbo, "Brain tumor detection based on deep learning
+        approaches and Magnetic Resonance Imaging," Cancers, https://pmc.ncbi.nlm.nih.gov/articles/PMC10453020/.</p>
+
+      <p>[4] Zoltán Kapás, L. Lefkovits, and László Szilágyi, "Automatic Detection and Segmentation of Brain Tumor Using
+        Random Forest Approach," Lecture notes in computer science, pp. 301–312, Jan. 2016, doi:
+        https://doi.org/10.1007/978-3-319-45656-0_25.</p>
+
+      <p>[5] S. S. M. Alla and K. Athota, "Brain Tumor Detection Using Transfer Learning in Deep Learning," Indian
+        Journal Of Science And Technology, vol. 15, no. 40, pp. 2093–2102, Oct. 2022, doi:
+        https://doi.org/10.17485/ijst/v15i40.1307.</p>
+    </div>
+  </section>
+
+  <section id="video" class="section">
+    <h2>Project Video</h2>
+    <div class="video-container">
+      <a href="https://www.youtube.com/watch?v=3JvcQXcJcx4" target="_blank" class="video-link">
+        View Project Video on YouTube
+      </a>
+    </div>
+  </section>
+
+  <footer>
+    <p>© 2025 Machine Learning Proposal</p>
+  </footer>
+</body>
+
+</html>
